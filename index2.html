@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TécnicoFlow - Asistente Inteligente para Técnicos</title>
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+        .animate-bounce {
+            animation: bounce 1s infinite;
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect, useRef } = React;
+
+        const Sparkles = ({ size = 24, className = "" }) => (
+            <svg className={className} width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M12 3v3m6.366-.366-2.12 2.12M21 12h-3m.366 6.366-2.12-2.12M12 21v-3m-6.366.366 2.12-2.12M3 12h3m-.366-6.366 2.12 2.12"></path>
+            </svg>
+        );
+
+        const Send = ({ size = 24 }) => (
+            <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <line x1="22" y1="2" x2="11" y2="13"></line>
+                <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+            </svg>
+        );
+
+        const X = ({ size = 24 }) => (
+            <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <line x1="18" y1="6" x2="6" y2="18"></line>
+                <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+        );
+
+        const Download = ({ size = 24 }) => (
+            <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="7 10 12 15 17 10"></polyline>
+                <line x1="12" y1="15" x2="12" y2="3"></line>
+            </svg>
+        );
+
+        const Lock = ({ size = 24 }) => (
+            <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+            </svg>
+        );
+
+        const MessageSquare = ({ size = 24 }) => (
+            <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+            </svg>
+        );
+
+        const Calendar = ({ size = 24 }) => (
+            <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                <line x1="16" y1="2" x2="16" y2="6"></line>
+                <line x1="8" y1="2" x2="8" y2="6"></line>
+                <line x1="3" y1="10" x2="21" y2="10"></line>
+            </svg>
+        );
+
+        const MapPin = ({ size = 24 }) => (
+            <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                <circle cx="12" cy="10" r="3"></circle>
+            </svg>
+        );
+
+        const DollarSign = ({ size = 24 }) => (
+            <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <line x1="12" y1="1" x2="12" y2="23"></line>
+                <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
+            </svg>
+        );
+
+        const TrendingUp = ({ size = 24 }) => (
+            <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <polyline points="23 6 13.5 15.5 8.5 10.5 1 18"></polyline>
+                <polyline points="17 6 23 6 23 12"></polyline>
+            </svg>
+        );
+
+        const TecnicoFlowApp = () => {
+            const [showAsistente, setShowAsistente] = useState(false);
+            const [mensajes, setMensajes] = useState([]);
+            const [inputTexto, setInputTexto] = useState('');
+            const [isTyping, setIsTyping] = useState(false);
+            const [paso, setPaso] = useState(0);
+            const [datosPresupuesto, setDatosPresupuesto] = useState({});
+            const [presupuestoFinal, setPresupuestoFinal] = useState(null);
+            const [showPDF, setShowPDF] = useState(false);
+            const messagesEndRef = useRef(null);
+
+            const clientesPrecargados = [
+                { id: 1, nombre: 'Carlos Rodríguez', direccion: 'Av. Corrientes 1234, CABA', telefono: '11 5555-1234' },
+                { id: 2, nombre: 'María González', direccion: 'Av. Santa Fe 5678, CABA', telefono: '11 5555-5678' },
+                { id: 3, nombre: 'Juan Martínez', direccion: 'Av. Rivadavia 9012, CABA', telefono: '11 5555-9012' }
+            ];
+
+            const scrollToBottom = () => {
+                messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+            };
+
+            useEffect(() => {
+                scrollToBottom();
+            }, [mensajes]);
+
+            const agregarMensaje = (tipo, texto) => {
+                setMensajes(prev => [...prev, {
+                    id: Date.now() + Math.random(),
+                    tipo,
+                    texto,
+                    timestamp: new Date().toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' })
+                }]);
+            };
+
+            const iniciarAsistente = () => {
+                setShowAsistente(true);
+                setPaso(1);
+                setDatosPresupuesto({});
+               
+                const listaClientes = clientesPrecargados.map((c, idx) =>
+                    `${idx + 1}. ${c.nombre} - ${c.direccion}`
+                ).join('\n');
+
+                setMensajes([{
+                    id: 1,
+                    tipo: 'asistente',
+                    texto: `¡Hola! 👋 Voy a ayudarte a crear un presupuesto rápido.\n\n**Paso 1:** Seleccioná un cliente o escribí "NUEVO":\n\n${listaClientes}\n\nRespondé con el número (1, 2, 3) o "NUEVO"`,
+                    timestamp: new Date().toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' })
+                }]);
+            };
+
+            const procesarRespuesta = async (respuesta) => {
+                if (!respuesta.trim()) return;
+
+                agregarMensaje('usuario', respuesta);
+                setInputTexto('');
+                setIsTyping(true);
+
+                await new Promise(resolve => setTimeout(resolve, 800));
+
+                let mensajeIA = '';
+                const nuevosDatos = { ...datosPresupuesto };
+
+                switch (paso) {
+                    case 1:
+                        const numero = parseInt(respuesta);
+                        if (numero >= 1 && numero <= 3) {
+                            const cliente = clientesPrecargados[numero - 1];
+                            Object.assign(nuevosDatos, { cliente: cliente.nombre, direccion: cliente.direccion, telefono: cliente.telefono });
+                            mensajeIA = `✅ Cliente: ${cliente.nombre}\n📍 ${cliente.direccion}\n\n**Paso 2:** ¿Qué trabajo vas a realizar?`;
+                            setPaso(2);
+                        } else if (respuesta.toLowerCase().includes('nuevo')) {
+                            mensajeIA = '**Paso 2:** Escribí el nombre del nuevo cliente:';
+                            setPaso(1.5);
+                        } else {
+                            mensajeIA = 'Por favor, respondé con 1, 2, 3 o "NUEVO"';
+                            setIsTyping(false);
+                            agregarMensaje('asistente', mensajeIA);
+                            return;
+                        }
+                        break;
+                    case 1.5:
+                        nuevosDatos.cliente = respuesta;
+                        mensajeIA = `**Paso 3:** Dirección de ${respuesta}:`;
+                        setPaso(1.6);
+                        break;
+                    case 1.6:
+                        nuevosDatos.direccion = respuesta;
+                        mensajeIA = '**Paso 4:** Teléfono:';
+                        setPaso(1.7);
+                        break;
+                    case 1.7:
+                        nuevosDatos.telefono = respuesta;
+                        mensajeIA = `✅ Cliente registrado\n\n**Paso 5:** ¿Qué trabajo vas a realizar?`;
+                        setPaso(2);
+                        break;
+                    case 2:
+                        nuevosDatos.tipoTrabajo = respuesta;
+                        mensajeIA = `**Paso 3:** ¿Cuánto cobrás por mano de obra? (solo número)`;
+                        setPaso(3);
+                        break;
+                    case 3:
+                        nuevosDatos.manoDeObra = parseFloat(respuesta.replace(/[^0-9]/g, ''));
+                        mensajeIA = `Mano de obra: $${nuevosDatos.manoDeObra.toLocaleString()}\n\n**Paso 4:** ¿Incluye materiales? (SÍ/NO)`;
+                        setPaso(4);
+                        break;
+                    case 4:
+                        if (respuesta.toLowerCase().includes('no')) {
+                            nuevosDatos.materiales = [];
+                            nuevosDatos.total = nuevosDatos.manoDeObra;
+                        } else {
+                            const materiales = respuesta.split('\n').filter(l => l.trim()).map((linea, idx) => {
+                                const p = linea.split('-').map(x => x.trim());
+                                return { id: idx + 1, nombre: p[0] || 'Material', cantidad: p[1] || '1', precio: parseFloat(p[2]?.replace(/[^0-9]/g, '') || '0') };
+                            });
+                            nuevosDatos.materiales = materiales;
+                            nuevosDatos.total = materiales.reduce((s, m) => s + m.precio, 0) + nuevosDatos.manoDeObra;
+                        }
+                        nuevosDatos.numeroPresupuesto = `PRE-${Date.now().toString().slice(-6)}`;
+                        nuevosDatos.fechaEmision = new Date().toLocaleDateString('es-AR');
+                        nuevosDatos.fechaVencimiento = new Date(Date.now() + 15 * 86400000).toLocaleDateString('es-AR');
+                        
+                        mensajeIA = `✅ ¡Listo!\n\n💰 TOTAL: $${nuevosDatos.total.toLocaleString()}\n\n✨ Generando PDF...`;
+                        setPaso(5);
+                        setPresupuestoFinal(nuevosDatos);
+                        setTimeout(() => { setShowPDF(true); setShowAsistente(false); }, 1500);
+                        break;
+                }
+
+                setDatosPresupuesto(nuevosDatos);
+                agregarMensaje('asistente', mensajeIA);
+                setIsTyping(false);
+            };
+
+            const PresupuestoPDF = ({ datos }) => {
+                if (!datos) return null;
+                const totalMateriales = (datos.materiales || []).reduce((s, m) => s + m.precio, 0);
+
+                return (
+                    <div className="bg-white w-full max-w-3xl mx-auto shadow-2xl">
+                        <div className="bg-gradient-to-r from-blue-600 to-blue-700 text-white p-8">
+                            <div className="flex justify-between">
+                                <div>
+                                    <h1 className="text-3xl font-bold mb-2">Juan Pérez</h1>
+                                    <p className="text-blue-100">Electricista y Refrigeración</p>
+                                    <div className="mt-4 text-sm space-y-1">
+                                        <p>📱 +54 9 11 1234-5678</p>
+                                        <p>✉️ juan.perez@email.com</p>
+                                    </div>
+                                </div>
+                                <div className="text-right">
+                                    <div className="bg-white text-blue-600 px-4 py-2 rounded-lg font-bold text-xl">PRESUPUESTO</div>
+                                    <p className="mt-2 text-blue-100">#{datos.numeroPresupuesto}</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div className="p-8 grid grid-cols-2 gap-8 border-b">
+                            <div>
+                                <h3 className="text-sm font-semibold text-gray-500 mb-3">CLIENTE</h3>
+                                <p className="font-bold text-lg">{datos.cliente}</p>
+                                <p className="text-gray-600">{datos.direccion}</p>
+                                <p className="text-gray-600">{datos.telefono}</p>
+                            </div>
+                            <div className="text-right">
+                                <h3 className="text-sm font-semibold text-gray-500 mb-3">FECHAS</h3>
+                                <p className="text-gray-700">Emisión: {datos.fechaEmision}</p>
+                                <p className="text-gray-700 mt-1">Validez: {datos.fechaVencimiento}</p>
+                            </div>
+                        </div>
+
+                        <div className="p-8 border-b">
+                            <h3 className="text-sm font-semibold text-gray-500 mb-3">DESCRIPCIÓN</h3>
+                            <h4 className="text-xl font-bold text-gray-800">{datos.tipoTrabajo}</h4>
+                        </div>
+
+                        <div className="p-8">
+                            {datos.materiales && datos.materiales.length > 0 && (
+                                <div className="mb-6">
+                                    <h3 className="text-sm font-semibold text-gray-500 mb-3">MATERIALES</h3>
+                                    <table className="w-full text-sm">
+                                        <thead className="border-b">
+                                            <tr className="text-left text-gray-600">
+                                                <th className="pb-2">Descripción</th>
+                                                <th className="pb-2 text-center">Cant.</th>
+                                                <th className="pb-2 text-right">Precio</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            {datos.materiales.map((m) => (
+                                                <tr key={m.id} className="border-b">
+                                                    <td className="py-3">{m.nombre}</td>
+                                                    <td className="py-3 text-center">{m.cantidad}</td>
+                                                    <td className="py-3 text-right font-semibold">${m.precio.toLocaleString()}</td>
+                                                </tr>
+                                            ))}
+                                        </tbody>
+                                    </table>
+                                </div>
+                            )}
+
+                            <div className="mb-6">
+                                <h3 className="text-sm font-semibold text-gray-500 mb-3">MANO DE OBRA</h3>
+                                <div className="flex justify-between py-3 border-b">
+                                    <span>Servicio profesional</span>
+                                    <span className="font-semibold text-lg">${datos.manoDeObra.toLocaleString()}</span>
+                                </div>
+                            </div>
+
+                            <div className="bg-blue-50 p-6 rounded-lg">
+                                <div className="flex justify-between items-center">
+                                    <span className="text-2xl font-bold">TOTAL</span>
+                                    <span className="text-4xl font-bold text-blue-600">${datos.total.toLocaleString()}</span>
+                                </div>
+                            </div>
+
+                            <div className="mt-8 pt-6 border-t text-center text-sm text-gray-500">
+                                <p>Validez hasta {datos.fechaVencimiento}</p>
+                                <p className="mt-2">Generado con TécnicoFlow</p>
+                            </div>
+                        </div>
+                    </div>
+                );
+            };
+
+            const FeatureCard = ({ icon: Icon, title, description, isActive, onClick, badge }) => (
+                <div onClick={onClick} className={`bg-white rounded-2xl shadow-lg p-8 hover:shadow-2xl transition transform hover:scale-105 cursor-pointer relative ${!isActive && 'opacity-75'}`}>
+                    {!isActive && (
+                        <div className="absolute top-4 right-4 bg-gray-800 text-white text-xs px-3 py-1 rounded-full flex items-center space-x-1">
+                            <Lock size={12} />
+                            <span>Próximamente</span>
+                        </div>
+                    )}
+                    {badge && <div className="absolute top-4 right-4 bg-green-500 text-white text-xs px-3 py-1 rounded-full font-semibold">{badge}</div>}
+                    <div className={`w-16 h-16 rounded-2xl flex items-center justify-center mb-6 ${isActive ? 'bg-gradient-to-r from-purple-600 to-blue-600' : 'bg-gray-200'}`}>
+                        <Icon size={32} className={isActive ? 'text-white' : 'text-gray-400'} />
+                    </div>
+                    <h3 className="text-2xl font-bold text-gray-800 mb-3">{title}</h3>
+                    <p className="text-gray-600 text-lg">{description}</p>
+                </div>
+            );
+
+            if (showPDF && presupuestoFinal) {
+                return (
+                    <div className="min-h-screen bg-gray-100 p-4">
+                        <div className="max-w-4xl mx-auto mb-6">
+                            <button onClick={() => { setShowPDF(false); setMensajes([]); setPaso(0); }} className="bg-blue-600 text-white px-6 py-3 rounded-lg hover:bg-blue-700 transition">
+                                ← Volver al inicio
+                            </button>
+                        </div>
+                        <PresupuestoPDF datos={presupuestoFinal} />
+                    </div>
+                );
+            }
+
+            if (showAsistente) {
+                return (
+                    <div className="min-h-screen bg-gradient-to-br from-purple-100 to-blue-100 p-4 flex items-center justify-center">
+                        <div className="bg-white rounded-3xl shadow-2xl w-full max-w-2xl h-[600px] flex flex-col">
+                            <div className="bg-gradient-to-r from-purple-600 to-blue-600 text-white p-6 rounded-t-3xl flex justify-between items-center">
+                                <div className="flex items-center space-x-3">
+                                    <Sparkles size={28} />
+                                    <h2 className="text-2xl font-bold">Asistente de Presupuestos</h2>
+                                </div>
+                                <button onClick={() => setShowAsistente(false)} className="hover:bg-white/20 p-2 rounded-lg transition">
+                                    <X size={24} />
+                                </button>
+                            </div>
+
+                            <div className="flex-1 overflow-y-auto p-6 space-y-4">
+                                {mensajes.map(msg => (
+                                    <div key={msg.id} className={`flex ${msg.tipo === 'usuario' ? 'justify-end' : 'justify-start'}`}>
+                                        <div className={`max-w-[80%] ${msg.tipo === 'usuario' ? 'bg-blue-600 text-white' : 'bg-gray-100 text-gray-800'} rounded-2xl p-4 shadow`}>
+                                            <p className="whitespace-pre-wrap">{msg.texto}</p>
+                                            <p className="text-xs mt-2 opacity-70">{msg.timestamp}</p>
+                                        </div>
+                                    </div>
+                                ))}
+                                {isTyping && (
+                                    <div className="flex justify-start">
+                                        <div className="bg-gray-100 rounded-2xl p-4">
+                                            <div className="flex space-x-2">
+                                                <div className="w-2 h-2 bg-gray-400 rounded-full animate-bounce"></div>
+                                                <div className="w-2 h-2 bg-gray-400 rounded-full animate-bounce" style={{animationDelay: '0.2s'}}></div>
+                                                <div className="w-2 h-2 bg-gray-400 rounded-full animate-bounce" style={{animationDelay: '0.4s'}}></div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                )}
+                                <div ref={messagesEndRef} />
+                            </div>
+
+                            <div className="p-6 border-t">
+                                <div className="flex space-x-3">
+                                    <input
+                                        type="text"
+                                        value={inputTexto}
+                                        onChange={(e) => setInputTexto(e.target.value)}
+                                        onKeyPress={(e) => e.key === 'Enter' && procesarRespuesta(inputTexto)}
+                                        placeholder="Escribí tu respuesta..."
+                                        className="flex-1 px-4 py-3 border-2 border-gray-300 rounded-xl focus:outline-none focus:border-blue-600"
+                                    />
+                                    <button onClick={() => procesarRespuesta(inputTexto)} className="bg-blue-600 text-white p-3 rounded-xl hover:bg-blue-700 transition">
+                                        <Send size={24} />
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                );
+            }
+
+            return (
+                <div className="min-h-screen bg-gradient-to-br from-blue-50 to-purple-50 p-4">
+                    <div className="max-w-7xl mx-auto">
+                        <div className="text-center mt-12 mb-16">
+                            <div className="inline-block bg-white rounded-full px-6 py-2 shadow-lg mb-6">
+                                <span className="text-purple-600 font-semibold">🚀 Beta Version</span>
+                            </div>
+                            <h1 className="text-6xl font-bold text-gray-800 mb-4">TécnicoFlow</h1>
+                            <p className="text-2xl text-gray-600 mb-2">Tu asistente inteligente para gestionar tu negocio</p>
+                            <p className="text-lg text-gray-500">Automatiza presupuestos, agenda y finanzas</p>
+                        </div>
+
+                        <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-16">
+                            <div className="bg-white rounded-xl shadow-lg p-6 text-center">
+                                <p className="text-4xl font-bold text-purple-600 mb-2">5min</p>
+                                <p className="text-gray-600">Presupuesto completo</p>
+                            </div>
+                            <div className="bg-white rounded-xl shadow-lg p-6 text-center">
+                                <p className="text-4xl font-bold text-blue-600 mb-2">100%</p>
+                                <p className="text-gray-600">Conversión clientes</p>
+                            </div>
+                            <div className="bg-white rounded-xl shadow-lg p-6 text-center">
+                                <p className="text-4xl font-bold text-green-600 mb-2">24/7</p>
+                                <p className="text-gray-600">Disponibilidad</p>
+                            </div>
+                            <div className="bg-white rounded-xl shadow-lg p-6 text-center">
+                                <p className="text-4xl font-bold text-orange-600 mb-2">+30%</p>
+                                <p className="text-gray-600">Más ingresos</p>
+                            </div>
+                        </div>
+
+                        <h2 className="text-3xl font-bold text-gray-800 text-center mb-8">Funcionalidades</h2>
+                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                            <FeatureCard icon={Sparkles} title="Presupuestos con IA" description="Crea presupuestos profesionales en 4 pasos" isActive={true} onClick={iniciarAsistente} badge="DISPONIBLE" />
+                            <FeatureCard icon={MessageSquare} title="WhatsApp Automático" description="Bot que coordina citas automáticamente" isActive={false} />
+                            <FeatureCard icon={Calendar} title="Agenda Inteligente" description="Organiza tus trabajos con notificaciones" isActive={false} />
+                            <FeatureCard icon={MapPin} title="Optimizador de Rutas" description="Ahorrá tiempo y combustible" isActive={false} />
+                            <FeatureCard icon={DollarSign} title="Control Financiero" description="Dashboard completo de finanzas" isActive={false} />
+                            <FeatureCard icon={TrendingUp} title="Analytics Predictivo" description="Insights para crecer tu negocio" isActive={false} />
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
+        ReactDOM.render(<TecnicoFlowApp />, document.getElementById('root'));
+    </script>
+</body>
+</html>
